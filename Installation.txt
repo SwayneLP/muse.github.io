@@ -1,6 +1,6 @@
 MUSE — Installation sur iPhone
-1. Décompresse Muse.zip. Sur GitHub Pages, place les fichiers ensemble dans un dossier muse du site publié. Conserve index.html à la racine de ce dossier. Le lien sera https://ton-domaine/muse/ . Un hébergement statique HTTPS suffit. Ouvrir le ZIP dans Fichiers ne donne pas accès à la caméra.
+1. Décompresse Muse.zip. Sur GitHub Pages, place les fichiers ensemble dans un dossier muse du site publié. Inclus le dossier poses/ avec tous ses fichiers WebP. Conserve index.html à la racine de ce dossier. Le lien sera https://ton-domaine/muse/ . Un hébergement statique HTTPS suffit. Ouvrir le ZIP dans Fichiers ne donne pas accès à la caméra.
 2. Sur l’iPhone, ouvre ce lien dans Safari. Partager → Sur l’écran d’accueil → Ouvrir comme app web → Ajouter.
 3. Lance Muse une première fois avec Internet pour mettre les ressources en cache. Choisis une pose et autorise la caméra. En cas de refus, vérifie les autorisations du site dans Safari.
-4. Le menu des plans recadre chaque silhouette. Glisse-la sur le viseur et ajuste sa taille. Miroir inverse le guide. Caméra ↻ change d’objectif. Touche 0 s pour passer à 3 puis 10 secondes.
+4. Le menu des plans recadre chaque photo de référence. Glisse le guide détouré sur le viseur et ajuste sa taille. Miroir inverse le guide. Caméra ↻ change d’objectif. Touche 0 s pour passer à 3 puis 10 secondes.
 5. Après la prise de vue, utilise Partager puis Enregistrer l’image si proposé, ou un appui long sur la photo. Enregistre avant de revenir au catalogue. Les photos ne sont pas envoyées au serveur. Les favoris restent dans le stockage local.
