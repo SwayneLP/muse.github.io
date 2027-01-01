@@ -14,3 +14,7 @@ Photos issues d’[Unsplash](https://unsplash.com/license). Les fichiers numéro
 - `9.webp` — [@florenciasimonini](https://unsplash.com/photos/young-woman-with-curly-hair-sitting-on-wooden-steps-osZ_YaR9bwA)
 - `10.webp` — [@prateek_sxn](https://unsplash.com/photos/woman-in-winter-fashion-with-jacket-over-shoulder-M3SEyGftHUI)
 - `11.webp` — [@husqy_official](https://unsplash.com/photos/a-woman-in-a-black-dress-sitting-in-a-chair--vTBD5deGR0)
+
+## Tableau Pinterest
+
+- `plongee.webp` — [Épingle du tableau Muse](https://www.pinterest.com/pin/726768458668268638/). Cette référence provient de Pinterest et ne relève pas de la licence Unsplash.

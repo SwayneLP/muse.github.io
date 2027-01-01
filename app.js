@@ -28,29 +28,42 @@ const poses=[
  {name:'Pensive',kind:2,tip:'Croise les jambes et appuie ta tempe sur la main, coude sur l’accoudoir.',
   crops:[[0,64,300],[0,48,222],[0,54,170],[7,59,132]]}
 ]
+const originals=new Map(poses.entries())
+const personal=new Map()
+let pins=JSON.parse(localStorage.museBoard||'null')||[initialPin]
+let collection,boardOnly=false
 let likes=JSON.parse(localStorage.museLikes||'[]'),only=false,items=[],index=0
 function reference(i,live=false){
- const [x,y,width]=poses[i].crops[$('plan').selectedIndex]
+ const pose=collection.get(i)
+ const [x,y,width]=pose.crops[$('plan').selectedIndex]
  const img=document.createElement('img')
- img.src='poses/'+i+'.webp'
- img.alt=live?'':poses[i].tip
+ img.src=pose.src||'poses/'+i+'.webp'
+ img.alt=live?'':pose.tip
  img.draggable=false
  img.style.width=30000/width+'%'
  img.style.left=-100*x/width+'%'
  img.style.top=-80*y/width+'%'
- if(live)img.style.maskImage='url("poses/'+i+'-masque.webp")'
+ if(live&&!pose.src)img.style.maskImage='url("poses/'+i+'-masque.webp")'
  return img
 }
 function render(){
- items=[];$('list').innerHTML=''
- poses.forEach(({name,kind:t},i)=>{
+ // Garder la navigation du studio stable pendant une synchronisation.
+ if(!$('studio').hidden)return
+ collection=new Map([...personal,...pins.map(p=>[p.id,p]),...originals])
+ items=[];$('list').replaceChildren()
+ collection.forEach(({name,kind:t,crops},i)=>{
+ const isPin=typeof i==='string'&&!personal.has(i)
+ if(boardOnly&&!isPin)return
  if(($('kind').selectedIndex&&$('kind').selectedIndex!==t)||(only&&!likes.includes(i)))return
  items.push(i)
  const card=document.createElement('article')
- card.innerHTML='<button><span class="crop"></span><b>'+name+'</b><small>'+$('kind').options[t].text+'</small></button><button class="heart" aria-label="Favori">'+(likes.includes(i)?'♥':'♡')+'</button>'
+ card.innerHTML='<button><span class="crop"></span><b></b><small></small></button><button class="heart" aria-label="Favori"></button>'
+ card.querySelector('b').textContent=name
+ card.querySelector('small').textContent=(personal.has(i)?'Mes photos · ':'')+(t?$('kind').options[t].text:'Non classée')
+ const heart=card.querySelector('.heart')
+ heart.textContent=likes.includes(i)?'♥':'♡'
  const crop=card.querySelector('.crop'),photo=reference(i)
- // Prolonge le décor sur les côtés si le plan en pied dépasse la largeur source.
- if(poses[i].crops[$('plan').selectedIndex][2]>300){
+ if(crops[$('plan').selectedIndex][2]>300){
   const backdrop=photo.cloneNode()
   backdrop.alt=''
   backdrop.className='backdrop'
@@ -58,11 +71,89 @@ function render(){
  }
  crop.append(photo)
  card.firstChild.onclick=()=>{index=items.indexOf(i);$('studio').hidden=false;$('home').inert=true;show();camera()}
- card.lastChild.onclick=()=>{likes=likes.includes(i)?likes.filter(x=>x!==i):likes.concat(i);localStorage.museLikes=JSON.stringify(likes);render()}
+ heart.onclick=()=>{likes=likes.includes(i)?likes.filter(x=>x!==i):likes.concat(i);localStorage.museLikes=JSON.stringify(likes);render()}
+ if(personal.has(i)){
+  const remove=document.createElement('button')
+  remove.className='remove'
+  remove.textContent='Supprimer'
+  remove.onclick=()=>removePhoto(i)
+  card.append(remove)
+ }else if(isPin){
+  const link=document.createElement('a')
+  link.textContent='Pinterest ↗'
+  link.href='https://www.pinterest.com/pin/'+i+'/'
+  link.target='_blank'
+  link.rel='noopener noreferrer'
+  card.append(link)
+ }
  $('list').append(card)
  })
  $('count').textContent=items.length?items.length+' pose'+(items.length>1?'s':''):'Aucune pose · Modifie les filtres'
 }
+function remember({blob,...pose}){
+ personal.set(pose.id,{...pose,src:URL.createObjectURL(blob)})
+}
+async function removePhoto(id){
+ if(!confirm('Supprimer cette photo de Muse sur cet appareil ?'))return
+ try{
+  await photosTransaction('readwrite',store=>store.delete(id))
+  URL.revokeObjectURL(personal.get(id).src)
+  personal.delete(id)
+  likes=likes.filter(key=>key!==id)
+  render()
+  localStorage.museLikes=JSON.stringify(likes)
+ }catch{$('status').textContent='Impossible de mettre à jour le stockage local.'}
+}
+async function refreshBoard(){
+ $('sync').disabled=true
+ try{
+  const fresh=await fetchPins()
+  localStorage.museBoard=JSON.stringify(fresh)
+  pins=fresh
+  $('status').textContent='Pinterest · '+pins.length+' épingle'+(pins.length===1?'':'s')
+  render()
+ }catch{$('status').textContent='Pinterest indisponible · Dernière sélection conservée.'}
+ finally{$('sync').disabled=false}
+}
+$('sync').onclick=refreshBoard
+$('pins').onclick=()=>{
+ $('pins').classList.toggle('active',boardOnly=!boardOnly)
+ $('kind').selectedIndex=0
+ render()
+}
+for(const option of [...$('kind').options].slice(1))$('posture').append(option.cloneNode(true))
+$('add').onclick=()=>{
+ $('posture').selectedIndex=Math.max(0,$('kind').selectedIndex-1)
+ $('error').textContent=''
+ $('importer').showModal()
+}
+$('cancel').onclick=()=>$('importer').close()
+$('importer').oncancel=e=>{if($('submit').disabled)e.preventDefault()}
+$('upload').onsubmit=async e=>{
+ e.preventDefault()
+ const files=Array.from($('files').files),kind=$('posture').selectedIndex+1
+ $('submit').disabled=$('cancel').disabled=true
+ $('error').textContent='Import en cours…'
+ try{
+  const batch=[]
+  for(const file of files)batch.push(await preparePhoto(file,kind))
+  await photosTransaction('readwrite',store=>{for(const photo of batch)store.add(photo)})
+  batch.forEach(remember)
+  only=boardOnly=false
+  $('fav').classList.remove('active')
+  $('pins').classList.remove('active')
+  $('kind').selectedIndex=$('plan').selectedIndex=0
+  $('upload').reset()
+  $('importer').close()
+  render()
+ }catch{$('error').textContent='Import impossible. Vérifie le format des photos et l’espace disponible.'}
+ finally{$('submit').disabled=$('cancel').disabled=false}
+}
+photosTransaction('readonly',store=>store.getAll()).then(rows=>{
+ rows.forEach(remember)
+ render()
+}).catch(()=>{$('status').textContent='Photos personnelles indisponibles sur cet appareil.'})
+refreshBoard()
 $('fav').onclick=()=>{$('fav').classList.toggle('active',only=!only);render()}
 $('plan').onchange=$('kind').onchange=render;render()
 let dx=0,dy=0,sign=1,start,front=false,stream,request=0,delay=0,clock,file
@@ -73,8 +164,8 @@ function move(){
 function reset(){dx=dy=0;sign=1;$('size').value=100;move()}
 function show(){
  const i=items[index]
- $('namePose').textContent=poses[i].name
- $('tip').textContent=poses[i].tip
+ $('namePose').textContent=collection.get(i).name
+ $('tip').textContent=collection.get(i).tip
  $('guide').replaceChildren(reference(i,true))
  reset()
 }
@@ -129,6 +220,6 @@ function shoot(){
 $('save').onclick=async()=>{try{await navigator.share({files:[file]})}catch(e){if(e.name!=='AbortError')$('download').click()}}
 function clearPhoto(){URL.revokeObjectURL($('photo').src);$('photo').removeAttribute('src');$('photo').hidden=$('result').hidden=true;$('controls').hidden=$('flip').hidden=false}
 $('again').onclick=()=>{clearPhoto();camera()}
-$('back').onclick=()=>{stop();clearPhoto();$('studio').hidden=true;$('home').inert=false}
+$('back').onclick=()=>{stop();clearPhoto();$('studio').hidden=true;$('home').inert=false;render()}
 document.onvisibilitychange=()=>{if(document.hidden)stop();else if(!$('studio').hidden&&$('photo').hidden)camera()}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{})

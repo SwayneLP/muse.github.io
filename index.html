@@ -6,10 +6,37 @@ section{position:fixed;inset:0;background:#171517;color:white;overflow:auto;padd
 .backdrop{transform:scale(1.3);filter:blur(8px)}
 #guide img{mask-mode:luminance;mask-size:100% 100%;mask-repeat:no-repeat}
 #guide{overflow:hidden;filter:drop-shadow(0 1px 2px #0009)}#grid{background:linear-gradient(90deg,#fff7 1px,transparent 1px),linear-gradient(#fff7 1px,transparent 1px);background-size:33.333% 33.333%}#msg,#tick{position:absolute;bottom:5%;left:5%;width:90%;text-align:center;background:#171517cc;border-radius:12px;padding:8px}#msg:empty,#tick:empty{display:none}#tick{font-size:50px;bottom:35%}label{display:grid;gap:6px;width:48%;font-size:13px}input{width:100%;accent-color:#ffa899}#snap{background:white;border:4px solid #171517;outline:2px solid white;width:62px;height:62px}#controls .row{margin:12px 0}#tip{text-align:center;font-size:14px;margin:6px}#save{background:#ffd6cf;color:#351c27}button:disabled{opacity:.4}
+.sources{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 8px}
+.sources button,.sources a,.remove{padding:9px 12px;font-size:14px}
+#status{font-size:13px;line-height:1.4;margin-bottom:12px}
+#add{background:#ffd6cf;border-color:transparent}
+dialog{background:#fffaf4;color:inherit;width:min(92%,400px);padding:22px;border:none;border-radius:20px}
+dialog::backdrop{background:#171517aa}
+dialog h2{margin:0;font:28px Georgia}
+dialog label,dialog select{width:100%;margin:12px 0}
+dialog input{font-size:16px}
+article b,#namePose{overflow-wrap:anywhere}
+.remove,article a{display:inline-block;font-size:13px;margin-top:8px;padding:6px 10px}
+#studio{z-index:1}
 </style>
 <main id="home"><header><h1>Muse<span>.</span></h1><button id="fav">♡ Favoris</button></header>
 <p>Choisis une pose pour la voir sur ta caméra.</p>
 <div class="row"><select id="plan" aria-label="Cadrage"><option>En pied</option><option>Mi-cuisse</option><option>À la taille</option><option>Portrait</option></select><select id="kind" aria-label="Posture"><option>Toutes les poses</option><option>Debout</option><option>Assise</option><option>En mouvement</option></select></div>
+<div class="sources">
+<button id="add">+ Mes photos</button>
+<button id="pins">Pinterest</button>
+<button id="sync" aria-label="Actualiser Pinterest">↻</button>
+<a href="https://fr.pinterest.com/rebouillatlolita/muse/" target="_blank" rel="noopener noreferrer">Tableau ↗</a>
+</div>
+<div role="status" id="status"></div>
+<dialog id="importer"><form id="upload">
+<h2>Ajouter des photos</h2>
+<p>Ces photos restent sur cet appareil. Tu pourras les utiliser comme guides avec leur décor.</p>
+<label>Photos<input id="files" type="file" accept="image/*" multiple required></label>
+<label>Posture<select id="posture"></select></label>
+<p id="error" role="alert"></p>
+<div class="row"><button id="cancel" type="button">Annuler</button><button class="active" id="submit">Ajouter</button></div>
+</form></dialog>
 <div id="count"></div><div id="list"></div></main>
 <section hidden id="studio"><div><header><button id="back">‹ Poses</button><b id="namePose"></b><button id="flip">Caméra ↻</button></header>
 <div id="frame"><video muted autoplay playsinline></video><div id="grid" hidden></div><div id="guide"></div><img id="photo" hidden alt="Aperçu de la photo"><div id="msg"></div><div id="tick"></div></div>
@@ -18,4 +45,4 @@ section{position:fixed;inset:0;background:#171517;color:white;overflow:auto;padd
 <div class="row"><button id="prev">‹ Préc.</button><button id="snap" aria-label="Prendre la photo" disabled></button><button id="next">Suiv. ›</button></div><center>Glisse le guide pour le déplacer</center></div>
 <div hidden id="result"><p>Photo sans guide · Appui long pour l’enregistrer</p><div class="row"><button id="again">Reprendre</button><a id="download" download="Muse.jpg">Télécharger</a><button id="save">Partager</button></div></div>
 </div></section>
-<script src="app.js"></script></html>
+<script src="library.js"></script><script src="app.js"></script></html>
